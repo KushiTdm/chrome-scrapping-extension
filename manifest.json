@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Visual Asset Extractor",
+  "version": "2.0",
+  "description": "Full-site image crawler — extracts every visual asset with context, exports ZIP + JSON",
+
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "downloads",
+    "storage",
+    "tabs"
+  ],
+
+  "host_permissions": [
+    "<all_urls>"
+  ],
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Visual Asset Extractor"
+  }
+}

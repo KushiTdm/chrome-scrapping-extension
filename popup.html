@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Visual Asset Extractor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ── HEADER ──────────────────────────────────────── -->
+  <header class="header">
+    <div class="logo">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <rect x="1" y="1" width="8" height="8" rx="1.5" fill="var(--accent)"/>
+        <rect x="11" y="1" width="8" height="8" rx="1.5" fill="var(--accent)" opacity=".55"/>
+        <rect x="1" y="11" width="8" height="8" rx="1.5" fill="var(--accent)" opacity=".55"/>
+        <rect x="11" y="11" width="8" height="8" rx="1.5" fill="var(--accent)" opacity=".25"/>
+      </svg>
+      <span>Visual Asset Extractor</span>
+    </div>
+    <div class="header-badges">
+      <span id="versionBadge" class="ver-badge">v2</span>
+    </div>
+  </header>
+
+  <!-- ── TABS ────────────────────────────────────────── -->
+  <nav class="tabs">
+    <button class="tab active" data-tab="crawl">Crawl</button>
+    <button class="tab" data-tab="results">
+      Résultats
+      <span id="imgCountBadge" class="tab-badge hidden">0</span>
+    </button>
+    <button class="tab" data-tab="export">Export</button>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- TAB: CRAWL                                         -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <div id="tab-crawl" class="tab-panel active">
+
+    <!-- Scan mode toggle -->
+    <div class="mode-row">
+      <button class="mode-btn active" id="modeSite" data-mode="site">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10A15.3 15.3 0 0 1 12 2z"/></svg>
+        Site entier
+      </button>
+      <button class="mode-btn" id="modePage" data-mode="page">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Page courante
+      </button>
+    </div>
+
+    <div class="crawl-url-row">
+      <input id="urlInput" type="url" placeholder="https://example.com" spellcheck="false"/>
+    </div>
+
+    <div class="crawl-actions">
+      <button id="btnCrawl" class="btn-primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        Lancer le crawl
+      </button>
+      <button id="btnAbort" class="btn-danger hidden">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+        </svg>
+        Arrêter
+      </button>
+    </div>
+
+    <!-- Progress -->
+    <div id="crawlProgress" class="crawl-progress hidden">
+      <div class="progress-bar-wrap">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-cell">
+          <span class="stat-val" id="statPages">0</span>
+          <span class="stat-lbl">Pages visitées</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-val" id="statQueue">0</span>
+          <span class="stat-lbl">En attente</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-val accent" id="statImages">0</span>
+          <span class="stat-lbl">Images trouvées</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-val" id="statSitemap">—</span>
+          <span class="stat-lbl">URLs sitemap</span>
+        </div>
+      </div>
+      <div id="crawlStatusLine" class="crawl-status-line">Initialisation…</div>
+      <div class="pages-log-header">Pages crawlées</div>
+      <div id="pagesLog" class="pages-log"></div>
+    </div>
+
+    <div id="crawlIdle" class="crawl-idle">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.2">
+        <circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/>
+      </svg>
+      <p id="crawlIdleHint">Lance un crawl complet du site.<br>Sitemap + liens internes + JS rendu.</p>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- TAB: RESULTS                                       -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <div id="tab-results" class="tab-panel hidden">
+
+    <!-- Filters -->
+    <div class="filters">
+      <div class="search-wrap">
+        <svg class="search-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input id="searchInput" type="text" placeholder="Nom, URL, page…"/>
+      </div>
+
+      <div class="chip-row">
+        <span class="chip-label">Format</span>
+        <button class="chip active" data-fmt="all">Tout</button>
+        <button class="chip" data-fmt="jpg">JPG</button>
+        <button class="chip" data-fmt="png">PNG</button>
+        <button class="chip" data-fmt="webp">WebP</button>
+        <button class="chip" data-fmt="svg">SVG</button>
+        <button class="chip" data-fmt="gif">GIF</button>
+      </div>
+
+      <div class="chip-row">
+        <span class="chip-label">Rôle</span>
+        <button class="chip-role active" data-role="all">Tout</button>
+        <button class="chip-role" data-role="hero">Hero</button>
+        <button class="chip-role" data-role="logo">Logo</button>
+        <button class="chip-role" data-role="product">Produit</button>
+        <button class="chip-role" data-role="avatar">Avatar</button>
+        <button class="chip-role" data-role="thumbnail">Thumb</button>
+        <button class="chip-role" data-role="icon">Icône</button>
+      </div>
+
+      <div class="chip-row">
+        <span class="chip-label">Min px</span>
+        <button class="chip-sz active" data-min="0">Tout</button>
+        <button class="chip-sz" data-min="100">100</button>
+        <button class="chip-sz" data-min="300">300</button>
+        <button class="chip-sz" data-min="600">600</button>
+        <button class="chip-sz" data-min="1000">1000</button>
+      </div>
+    </div>
+
+    <div class="results-stats">
+      <span id="resultsCount">0 image</span>
+      <span id="resultsPage" class="results-page-filter"></span>
+      <button id="btnExportFiltered" class="btn-export-sel hidden" title="Exporter la sélection filtrée">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Exporter sélection
+      </button>
+    </div>
+
+    <!-- Grid -->
+    <div id="resultsGrid" class="results-grid">
+      <div class="empty-results">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.2">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <polyline points="21 15 16 10 5 21"/>
+        </svg>
+        <p>Lance d'abord un crawl</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- TAB: EXPORT                                        -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <div id="tab-export" class="tab-panel hidden">
+
+    <div class="export-summary" id="exportSummary">
+      <div class="export-stat">
+        <span id="expImages">0</span>
+        <small>Images</small>
+      </div>
+      <div class="export-stat">
+        <span id="expPages">0</span>
+        <small>Pages</small>
+      </div>
+      <div class="export-stat">
+        <span id="expFormats">—</span>
+        <small>Formats</small>
+      </div>
+    </div>
+
+    <div class="export-actions">
+      <button id="btnExportZip" class="export-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <div>
+          <strong>Exporter ZIP</strong>
+          <small>Images + JSON enrichi (textes, rôles) + CSV</small>
+        </div>
+      </button>
+
+      <button id="btnExportJson" class="export-btn secondary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <div>
+          <strong>JSON uniquement</strong>
+          <small>Images + textes + données structurées par page</small>
+        </div>
+      </button>
+    </div>
+
+    <!-- Export progress -->
+    <div id="exportProgress" class="export-progress hidden">
+      <div class="progress-bar-wrap">
+        <div id="exportProgressBar" class="progress-bar"></div>
+      </div>
+      <div id="exportProgressText" class="export-progress-text">Préparation…</div>
+    </div>
+
+    <!-- Role breakdown -->
+    <div class="role-breakdown" id="roleBreakdown"></div>
+
+  </div>
+
+</div><!-- .app -->
+
+<script src="jszip.min.js"></script>
+<script src="export.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
